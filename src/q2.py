@@ -12,23 +12,22 @@ def find_peak_time(t, h):
     return t[np.argmax(np.abs(h))]
 
 
-def split_data(t, h, t_peak, off_margin=6.0, on_half_width=10.0):
+def split_data(t, h, t_peak, off_margin=6.0):
     """
     Split data into off-source and on-source segments relative to the peak.
 
-    off-source: t < t_peak - off_margin        (pure noise, far from signal)
-    on-source:  t_peak - on_half_width <= t    (contains inspiral tail + ringdown)
+    off-source: t < t_peak - off_margin   (pure noise, far from signal)
+    on-source:  t >= t_peak - off_margin  (contains inspiral tail + ringdown)
 
-    off_margin:      how far before the peak the off-source segment ends (s)
-    on_half_width:   how far before the peak the on-source segment starts (s)
+    The two segments are contiguous and non-overlapping.
+    off_margin: how far before the peak the boundary sits (s)
     """
-    t_off_end = t_peak - off_margin
-    t_on_start = t_peak - on_half_width
+    t_boundary = t_peak - off_margin
 
-    mask_off = t < t_off_end
-    mask_on = t >= t_on_start
+    mask_off = t < t_boundary
+    mask_on = t >= t_boundary
 
-    return t[mask_off], h[mask_off], t[mask_on], h[mask_on], t_off_end, t_on_start
+    return t[mask_off], h[mask_off], t[mask_on], h[mask_on], t_boundary
 
 
 def ringdown_start(t_peak, dt_after=0.0):
