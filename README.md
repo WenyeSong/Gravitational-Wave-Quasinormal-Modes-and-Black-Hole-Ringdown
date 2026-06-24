@@ -9,8 +9,8 @@ Gravitational wave data analysis coursework. Fits a two-mode quasinormal mode (Q
 ```
 a5cw/
 ├── coursework.ipynb        # Main notebook (Q1–Q9), run this
-├── data.dat                # Simulated LIGO strain time series
-├── psd.dat                 # Reference noise PSD
+├── data.dat                # Data of time and strain from a single interferometer
+├── psd.dat                 # Noise PSD
 ├── src/
 │   ├── q1.py               # QNM frequency interpolators
 │   ├── q2.py               # Data loading and segmentation
@@ -23,6 +23,8 @@ a5cw/
 └── checkpoints/
     ├── q4_samples.npy          # White-noise MCMC posterior (saved)
     └── q4_colored_samples.npy  # Coloured-noise MCMC posterior (saved)
+├── requirements.txt        # all required packaged and corresponding versions
+├── report/                 # report pdf
 ```
 
 ---
