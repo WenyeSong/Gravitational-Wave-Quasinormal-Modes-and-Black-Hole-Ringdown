@@ -1,0 +1,259 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+\geometry{margin=2.5cm}
+
+\title{\textbf{GW Minor Module --- Coursework}\\
+\large Quasinormal Modes and Black Hole Ringdown}
+\author{Wenye Song}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+%=============================================================
+\section{Q1 --- Dimensionless QNM Frequencies}
+%=============================================================
+
+We calculate dimensionless frequencies $\hat{\omega}_{\ell m n}(\chi)$ for modes $(\ell,m,n) = (2,2,0)$ and $(3,3,0)$. The physical frequency relates to dimensionless frequency via:
+\[
+\omega_{\ell m n}(M, \chi) = \frac{\hat{\omega}_{\ell m n}(\chi)}{M}
+\]
+where $\omega = 2\pi f - i/\tau$, so $\mathrm{Re}(\hat{\omega}) = 2\pi \hat{f}$ (oscillation frequency $\times$ M) and $\mathrm{Im}(\hat{\omega}) = -1/\hat{\tau}$ (decay rate $\times$ M).
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{figures/q1_qnm_frequencies.pdf}
+    \caption{Dimensionless QNM frequencies $\hat{\omega}_{\ell m n}(\chi)$ for the $(2,2,0)$ and $(3,3,0)$ modes as a function of spin $\chi$.}
+    \label{fig:q1}
+\end{figure}
+
+Figure~\ref{fig:q1} shows the dimensionless QNM frequencies for the $(2,2,0)$ and $(3,3,0)$ modes as a function of the black hole spin parameter $\chi = J/M^2$, ranging from $\chi = 0$ (non-rotating Schwarzschild) to $\chi \to 1$ (maximally rotating extremal Kerr).
+
+The left panel shows $\mathrm{Re}(\hat{\omega})$, which represents the oscillation frequency of the ringdown. Both modes increase monotonically with spin, with the $(3,3,0)$ mode having a consistently higher frequency than the $(2,2,0)$ mode across all spins.
+
+The right panel shows $\mathrm{Im}(\hat{\omega}) = -1/\hat{\tau}$, the decay rate. As $\chi$ increases, $|\mathrm{Im}(\hat{\omega})|$ decreases, meaning the damping time $\hat{\tau}$ grows: more rapidly spinning black holes ring at higher frequencies and damp more slowly. Both quantities diverge as $\chi \to 1$, reflecting the behaviour of the extremal Kerr geometry.
+
+%=============================================================
+\section{Q2 --- Load Data and Identify Segments}
+%=============================================================
+
+We find the peak of $|h(t)|$ over the full dataset, giving $t_\mathrm{peak} \approx 13.98\,\mathrm{s}$. A single boundary at $t_\mathrm{boundary} = t_\mathrm{peak} - 6\,\mathrm{s} \approx 7.98\,\mathrm{s}$ divides the data into two contiguous, non-overlapping segments:
+
+\begin{itemize}
+    \item \textbf{Off-source} ($t < 9.98\,\mathrm{s}$): at least 4\,s before the peak, where the signal is negligible. Used only to estimate the noise level.
+    \item \textbf{On-source} ($t \geq 9.98\,\mathrm{s}$): contains the inspiral tail, the merger, and the ringdown.
+    \item \textbf{Ringdown start} $t_0 = t_\mathrm{peak} \approx 13.98\,\mathrm{s}$: only data with $t > t_0$ enter the likelihood.
+\end{itemize}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{figures/q2_data_segments.pdf}
+    \caption{Strain data with off-source and on-source segments marked.}
+    \label{fig:q2}
+\end{figure}
+
+\textbf{Choice of $t_0$.} The peak strain amplitude marks the end of the merger and the onset of the ringdown. Before the peak, the two black holes are still coalescing and the gravitational field is highly non-linear, so the QNM model does not apply. After the peak, the remnant black hole has formed and the perturbation is small enough for linear QNM theory to be valid. The peak is therefore a natural and physically motivated choice for $t_0$.
+
+\textbf{Choice of the 4\,s offset.} This is motivated by visual inspection of the strain data: the signal is only clearly visible within a few seconds of the peak, and the data prior to $t \approx 13\,\mathrm{s}$ shows no discernible deviation from noise. To be conservative, we place the off-source boundary at $t \approx 10\,\mathrm{s}$, roughly 4\,s before the peak.
+
+%=============================================================
+\section{Q3 --- Estimate White-Noise $\sigma$}
+%=============================================================
+
+Under the white-noise (WN) assumption the noise samples $n_i = d(t_i)$ are independent and identically distributed Gaussian random variables:
+\[
+n_i \sim \mathcal{N}(0,\, \sigma^2).
+\]
+This gives the log-likelihood
+\[
+\log \mathcal{L}_\mathrm{WN}(d\mid\theta) = -\frac{1}{2\sigma^2}\sum_i \bigl[d(t_i) - h(t_i;\theta)\bigr]^2 + \mathrm{const}.
+\]
+A consistent estimator of $\sigma$ is the sample standard deviation of the off-source strain:
+\[
+\hat{\sigma} = \sqrt{\frac{1}{N-1}\sum_{i=1}^{N}\bigl(d_\mathrm{off}(t_i) - \bar{d}_\mathrm{off}\bigr)^2}.
+\]
+The factor $N-1$ (Bessel's correction) gives an unbiased estimate; for $N \sim 3\times 10^4$ the difference from $N$ is negligible. This gives $\hat{\sigma} = 8.3235 \times 10^{-23}$.
+
+%=============================================================
+\section{Q4 --- MCMC Posterior Sampling (White-Noise Likelihood)}
+%=============================================================
+
+We use MCMC to find the posterior distribution of the 8 model parameters $\theta = (A_1, \phi_1, f_1, \tau_1, A_2, \phi_2, f_2, \tau_2)$.
+
+\textbf{Steps:}
+\begin{enumerate}
+    \item Take only the on-source data with $t > t_0$ (the ringdown segment).
+    \item For each $\theta$, compute the model waveform $h(t;\theta)$ and evaluate the white-noise log-likelihood using $\sigma$ from Q3:
+    \[
+    \ln\mathcal{L}(\theta) = -\frac{1}{2\sigma^2}\sum_i\bigl[d(t_i)-h(t_i;\theta)\bigr]^2
+    \]
+    \item Assign flat (uniform) priors within physically motivated bounds.
+    \item Run \texttt{emcee} with 32 walkers for 3000 steps. The first 500 steps (burn-in) are discarded: walkers start from random initial positions and require $\sim$100--500 steps to converge; retaining these early samples would bias the result. The remaining 2500 steps per walker yield 8000 independent samples after thinning.
+\end{enumerate}
+
+\textbf{Priors:}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lll}
+\toprule
+Parameter & Prior & Reason \\
+\midrule
+$A_1, A_2$ & Uniform $[0,\ 5\times10^{-21}]$ & Amplitude positive; upper bound above observed peak strain \\
+$\phi_1, \phi_2$ & Uniform $[0,\ 2\pi]$ & Phase over one full cycle \\
+$f_1, f_2$ & Uniform $[20,\ 400]$ Hz & Bandpass filter range; below 20 Hz seismic noise dominates, \\
+ & & above 400 Hz shot noise dominates \\
+$\tau_1, \tau_2$ & Uniform $[0.001,\ 0.1]$ s & Covers BHs up to $\sim$1000\,$M_\odot$ \\
+$f_1 < f_2$ & Hard constraint & Breaks label-switching degeneracy \\
+\bottomrule
+\end{tabular}
+\caption{Prior bounds for MCMC parameters.}
+\label{tab:priors}
+\end{table}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{figures/q4_posteriors.pdf}
+    \caption{Corner plot of the white-noise MCMC posterior for $(f_1, \tau_1, f_2, \tau_2)$. Diagonal titles show the median and 16th--84th percentile range (equivalent to $\pm1\sigma$ for a Gaussian).}
+    \label{fig:q4}
+\end{figure}
+
+Each diagonal panel shows the 1D marginal posterior histogram, with a title giving the \textbf{median} and the \textbf{16th--84th percentile range}. The largest peak in each marginal can be read from the tallest bar:
+
+\begin{itemize}
+    \item $f_1$: dominant peak at $\approx 80$\,Hz, with a secondary peak at $\approx 320$\,Hz. The highly asymmetric title ($82^{+245}_{-18}$\,Hz) reflects this bimodal structure --- the 84th percentile is pulled upward by the secondary peak, so the median is not a good summary; the peak value ($\sim$80\,Hz) is more informative.
+    \item $\tau_1 \approx 42$\,ms, $\tau_2 \approx 20$\,ms: roughly unimodal.
+\end{itemize}
+
+In Q8 the secondary $f_1$ peak at $\sim$320\,Hz is automatically discarded: those samples have $f_1 \tau_1 \gg 10$, falling outside the physical Kerr QNM range and rejected by the $f\tau$ validity cut. After filtering, all retained samples have $f_1 \in [68, 83]$\,Hz.
+
+%=============================================================
+\section{Q5 --- PSD via Welch Periodogram}
+%=============================================================
+
+We estimate the PSD of the instrumental noise using a Welch periodogram applied to the off-source data. The off-source segment is divided into overlapping 1\,s windows (4096 samples, 50\% overlap) with a Hann window to reduce spectral leakage. The periodograms of all segments are averaged, reducing variance compared to a single FFT.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{figures/q5_psd.pdf}
+    \caption{Power spectral density: Welch estimate (blue) vs.\ reference PSD from \texttt{psd.dat} (orange).}
+    \label{fig:q5}
+\end{figure}
+
+The Welch estimate and the reference PSD agree closely across the full 20--400\,Hz band, confirming that the off-source segment is a good representation of the detector noise. The PSD is not perfectly flat: it slopes gently downward from $\sim 10^{-46}\,\mathrm{Hz}^{-1}$ at 20\,Hz to $\sim 10^{-48}\,\mathrm{Hz}^{-1}$ at 400\,Hz, meaning the noise power at low frequencies is roughly 100 times larger than at high frequencies. A white-noise likelihood, which weights every frequency bin equally, therefore over-weights the noisy low-frequency region.
+
+%=============================================================
+\section{Q6 --- Noise Autocorrelation Function}
+%=============================================================
+
+The noise autocorrelation function $C(\tau)$ describes how correlated the noise is between two samples separated by lag $\tau$. By the Wiener--Khinchin theorem, $C(\tau)$ and $S_n(f)$ are a Fourier transform pair:
+\[
+C(\tau) = \int_0^\infty S_n(f) \cos(2\pi f \tau)\, df.
+\]
+We compute $C(\tau)$ by applying an inverse FFT to the Welch PSD from Q5:
+\[
+C(\tau) = \texttt{irfft}(S_n(f)) \times f_s,
+\]
+where $f_s = 4096\,\mathrm{Hz}$. The factor $f_s$ ensures $C(0) = \sigma^2$.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{figures/q6_acf.pdf}
+    \caption{Noise autocorrelation function $C(\tau)$ computed from the Welch PSD.}
+    \label{fig:q6}
+\end{figure}
+
+The ACF is not a delta function: it oscillates and decays, reaching near zero only by $\tau \sim 100\,\mathrm{ms}$. The dominant oscillation period is approximately 25--30\,ms, corresponding to $\sim$33--40\,Hz --- the low end of the LIGO band where the PSD is highest. This confirms that successive noise samples are correlated rather than independent, directly violating the i.i.d.\ assumption of the white-noise likelihood.
+
+%=============================================================
+\section{Q7 --- Relation Between $\sigma$ and $C(t-t')$}
+%=============================================================
+
+The $\sigma$ estimated in Q3 and the autocorrelation function $C(\tau)$ from Q6 are related by:
+\[
+\sigma^2 = C(0) = \int_0^\infty S_n(f)\, df.
+\]
+$\sigma^2$ is simply the zero-lag value of $C(\tau)$, i.e.\ the total noise power integrated over all frequencies. In Q3 we computed $\sigma$ directly from the time-domain off-source data; in Q6 we obtained $C(0)$ by integrating the PSD over frequency.
+
+The two estimates agree to within 1.3\% (ratio $= 0.987$), confirming that $\sigma^2 \approx C(0)$. The small discrepancy may come from finite-sample effects of the Welch window.
+
+The white-noise likelihood assumes $C(\tau) = \sigma^2 \delta(\tau)$ --- a delta function, implying independent samples. However, the Q6 ACF shows $C(\tau) \neq 0$ for $\tau \neq 0$, meaning the white-noise likelihood is only an approximation. It correctly captures the total noise power through $\sigma^2$, but ignores the off-diagonal correlations, which a full coloured-noise likelihood accounts for via the covariance matrix $C(t_i - t_j)$.
+
+%=============================================================
+\section{Q8 --- GR / Kerr Consistency Test}
+%=============================================================
+
+We invert each QNM independently to obtain remnant $(M,\chi)$ estimates, using the \textbf{white-noise} posterior samples from Q4.
+
+\textbf{Consistency metric.} We measure how far apart the two estimates are in units of their combined uncertainty:
+\[
+n_\sigma = \frac{|\mu_1 - \mu_2|}{\sqrt{\sigma_1^2 + \sigma_2^2}}.
+\]
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{figures/q8_consistency_wn.pdf}
+    \caption{Remnant mass and spin posteriors from the two QNMs, using the white-noise MCMC posterior. Dashed lines show medians; shaded bands show $\pm1\sigma$.}
+    \label{fig:q8wn}
+\end{figure}
+
+The white-noise posterior gives $M_1 = 330 \pm 7\,M_\odot$, $\chi_1 = 0.98 \pm 0.02$ for the (2,2,0) mode and $M_2 = 381 \pm 59\,M_\odot$, $\chi_2 = 0.36 \pm 0.16$ for the (3,3,0) mode. For mass, $n_\sigma^M = 0.85$ --- consistent. For spin, $n_\sigma^\chi = 3.79$ --- the two modes disagree by nearly 4 standard deviations.
+
+\textbf{Why is the spin so inconsistent?} Mode~1 gives $\chi_1 \approx 0.98$, right at the edge of the allowed range, while Mode~2 gives $\chi_2 \approx 0.36$. This is not a genuine GR violation; it is a bias from the white-noise likelihood. The Q5 PSD shows that noise power at 20--30\,Hz is roughly 100 times larger than at 400\,Hz. The Q6 ACF reinforces this: its dominant oscillation period of 25--30\,ms corresponds to 33--40\,Hz, showing that noise energy is concentrated at the low-frequency end. The white-noise likelihood ignores this structure, so the MCMC is not penalised for placing Mode~1 at low frequencies ($\sim$35\,Hz) where noise is loud, leading to an overestimated mass ($\sim 330\,M_\odot$) and a spin driven to the prior boundary ($\chi \approx 0.99$).
+
+\subsection{Q8 Extension --- Coloured-Noise Comparison}
+
+As an extension, we redo the MCMC using a coloured-noise likelihood that accounts for inter-sample correlations caused by the 20--400\,Hz bandpass filter.
+
+\textbf{Motivation from Q6/Q7.} The Q6 ACF shows $C(\tau) \neq 0$, meaning noise samples are correlated. The white-noise likelihood assumes $\Sigma_{ij} = \sigma^2\delta_{ij}$, but the correct covariance is $\Sigma_{ij} = C(|t_i - t_j|)$. The correct likelihood is:
+\[
+\ln\mathcal{L} = -\tfrac{1}{2}\,\mathbf{r}^\top \Sigma^{-1} \mathbf{r} - \tfrac{1}{2}\ln\det(2\pi\Sigma).
+\]
+In the frequency domain, this becomes:
+\[
+\ln \mathcal{L}_\mathrm{col} = -\frac{2}{N f_s} \sum_{k>0} \frac{|\tilde{r}_k|^2}{S_n(f_k)},
+\]
+where $\tilde{r}_k = \widetilde{(d-h)}_k$ is the FFT of the residual and $S_n(f_k)$ is the Welch PSD from Q5. This automatically down-weights noisy frequency bins.
+
+We also tighten the prior on $f\cdot\tau$: for a Kerr remnant, $f\tau = \mathrm{Re}(\hat\omega)/(2\pi|\mathrm{Im}(\hat\omega)|)$ must lie within the physical QNM range, so we enforce $f_1\tau_1 \in [0.5, 10]$ and $f_2\tau_2 \in [0.8, 15]$.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{figures/q4_colored_posteriors.pdf}
+    \caption{Corner plot of the coloured-noise MCMC posterior for $(f_1, \tau_1, f_2, \tau_2)$.}
+    \label{fig:q4c}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{figures/q8_consistency_colored.pdf}
+    \caption{Remnant mass and spin posteriors from the coloured-noise MCMC. Both modes are now consistent within $1\sigma$.}
+    \label{fig:q8c}
+\end{figure}
+
+The coloured-noise run yields $M_1 = 142 \pm 22\,M_\odot$, $\chi_1 = 0.83 \pm 0.23$ and $M_2 = 129 \pm 21\,M_\odot$, $\chi_2 = 0.60 \pm 0.20$, giving $n_\sigma^M = 0.44$ and $n_\sigma^\chi = 0.77$ --- both within $1\sigma$.
+
+\textbf{Kerr consistency test (no-hair theorem).} The no-hair theorem states that a Kerr black hole is fully characterised by $M$ and $\chi$ alone. If the ringdown is produced by a single Kerr remnant, every QNM must encode the same $(M,\chi)$; a statistically significant disagreement ($n_\sigma \gg 1$) would signal physics beyond GR. The coloured-noise result is consistent with a single Kerr remnant at $M \approx 130$--$140\,M_\odot$ and $\chi \approx 0.6$--$0.8$, supporting the no-hair theorem.
+
+Comparing the two noise models shows how the choice of likelihood affects the consistency test: the white-noise model gives a spurious $3.79\sigma$ spin inconsistency due to low-frequency bias, while the coloured-noise model correctly down-weights those frequency bins and recovers a consistent result at $0.77\sigma$.
+
+%=============================================================
+\section{Q9 --- Why GW Observations Test GR}
+%=============================================================
+
+% TODO: write Q9
+
+\end{document}
