@@ -29,11 +29,11 @@ a5cw/
 
 ## Python environment setup
 
-The notebook uses a virtual environment at `~/venvs/a5cw`. To recreate it from scratch:
-
-After clone this repo, 
-
 ```bash
+# Clone the repository
+git clone https://gitlab.developers.cam.ac.uk/phy/data-intensive-science-mphil/assessments/a5_coursework/ws452.git
+cd ws452
+
 # Create the virtual environment (requires Python 3.12+)
 python3 -m venv ~/venvs/a5cw
 
