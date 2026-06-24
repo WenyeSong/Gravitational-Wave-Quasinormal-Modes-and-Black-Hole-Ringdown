@@ -67,21 +67,20 @@ def log_likelihood_colored(theta, t, d, t0, freqs_psd, psd):
     This down-weights frequency bands where the noise is loud, giving a
     more reliable parameter estimate than the flat white-noise likelihood.
     """
-    A1, phi1, f1, tau1, A2, phi2, f2, tau2 = theta
-    h = qnm_model(t, t0, A1, phi1, f1, tau1, A2, phi2, f2, tau2)
+    A1, phi1, f1, tau1, A2, phi2, f2, tau2 = theta          # unpack the 8 model parameters
+    h = qnm_model(t, t0, A1, phi1, f1, tau1, A2, phi2, f2, tau2)  # evaluate the two-mode QNM waveform
 
-    r = d - h
-    N = len(r)
-    fs = 1.0 / (t[1] - t[0])
+    r = d - h                                                # residual: data minus model
+    N = len(r)                                               # number of time samples
+    fs = 1.0 / (t[1] - t[0])                                # sampling frequency in Hz
 
-    r_fft = np.fft.rfft(r)
-    freqs = np.fft.rfftfreq(N, d=1.0 / fs)
+    r_fft = np.fft.rfft(r)                                  # one-sided FFT of the residual
+    freqs = np.fft.rfftfreq(N, d=1.0 / fs)                  # frequency axis corresponding to each FFT bin
 
-    # Interpolate PSD at FFT frequencies; set Sn=inf outside PSD range (zero weight)
-    Sn = np.interp(freqs, freqs_psd, psd, left=np.inf, right=np.inf)
+    Sn = np.interp(freqs, freqs_psd, psd, left=np.inf, right=np.inf)  # interpolate Welch PSD onto FFT grid; inf outside band → zero weight
 
-    mask = (freqs > 0) & np.isfinite(Sn) & (Sn > 0)
-    logL = -2.0 / (N * fs) * np.sum(np.abs(r_fft[mask]) ** 2 / Sn[mask])
+    mask = (freqs > 0) & np.isfinite(Sn) & (Sn > 0)        # keep only positive frequencies with valid PSD values
+    logL = -2.0 / (N * fs) * np.sum(np.abs(r_fft[mask]) ** 2 / Sn[mask])  # weighted sum: each bin divided by noise power at that frequency
     return logL
 
 
