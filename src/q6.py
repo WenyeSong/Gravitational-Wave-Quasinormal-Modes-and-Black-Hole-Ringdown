@@ -25,7 +25,7 @@ def plot_acf(tau, C, save_path=None):
     ax.set_xlabel(r'Time lag $\tau$ (ms)')
     ax.set_ylabel(r'$C(\tau)$')
     ax.set_title('Noise autocorrelation function')
-    ax.set_xlim(0, 50)       # zoom in on first 50 ms
+    ax.set_xlim(0, 200)      # show first 200 ms to capture full oscillatory structure
     ax.grid(True, alpha=0.3)
 
     plt.tight_layout()

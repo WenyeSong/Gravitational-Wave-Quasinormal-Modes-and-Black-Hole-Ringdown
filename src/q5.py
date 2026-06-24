@@ -3,14 +3,14 @@ import matplotlib.pyplot as plt
 from scipy.signal import welch
 
 
-def estimate_psd(t_off, h_off, nperseg=4096):
+def estimate_psd(t_off, h_off, nperseg=4096): 
     """
     Estimate the PSD from off-source data using a Welch periodogram.
 
     nperseg: number of samples per segment (4096 = 1 s segments at 4096 Hz).
     Returns frequencies (Hz) and PSD (Hz^-1).
     """
-    fs = 1.0 / (t_off[1] - t_off[0])
+    fs = 1.0 / (t_off[1] - t_off[0])  # sampling freq, delta t = t_off[1] - t_off[0]
     freqs, psd = welch(h_off, fs=fs, nperseg=nperseg, window='hann', noverlap=nperseg//2)
     return freqs, psd
 

@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 
 
 def load_data(path='data.dat'):
-    t, h = np.loadtxt(path, unpack=True)
+    t, h = np.loadtxt(path, unpack=True) # time and strain
     return t, h
 
 
