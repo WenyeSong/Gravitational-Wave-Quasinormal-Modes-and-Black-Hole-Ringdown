@@ -1,6 +1,4 @@
-# GW Minor Module — Coursework: Quasinormal Modes and Black Hole Ringdown
-
-Gravitational wave data analysis coursework. Fits a two-mode quasinormal mode (QNM) ringdown model to simulated LIGO data and performs a Kerr consistency (no-hair theorem) test.
+Gravitational wave data analysis project. Fits a two-mode quasinormal mode (QNM) ringdown model to simulated LIGO data and performs a Kerr consistency (no-hair theorem) test.
 
 ---
 
